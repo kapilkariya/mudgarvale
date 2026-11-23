@@ -395,7 +395,7 @@ const HomePage = () => {
       </div>
 
       {/* Customer Video Reviews Section */}
-      <section className="py-12 sm:py-20 px-4 sm:px-6 md:px-20 bg-gradient-to-b from-[#ede2d3] to-[#f3eadf]">
+     <section className="py-12 sm:py-20 px-4 sm:px-6 md:px-20 bg-gradient-to-b from-[#ede2d3] to-[#f3eadf]">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-8 sm:mb-12">
             <div className="flex items-center gap-3 sm:gap-4">
@@ -470,7 +470,7 @@ const HomePage = () => {
 
             {/* Video 2 */}
             <a
-              href="https://www.instagram.com/reel/DZ-SEKfJttA/"
+              href="https://www.instagram.com/reel/Df2JKLjxkHu/"
               target="_blank"
               rel="noopener noreferrer"
               className="group rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
@@ -478,55 +478,7 @@ const HomePage = () => {
             >
               <div className="relative aspect-[9/16] overflow-hidden">
                 <iframe
-                  src="https://www.instagram.com/reel/DZ-SEKfJttA/embed"
-                  className="absolute inset-0 w-full h-full"
-                  frameBorder="0"
-                  scrolling="no"
-                  allowFullScreen
-                  loading="lazy"
-                />
-
-                <div className="absolute top-0 left-0 right-0 h-10 sm:h-12 bg-gradient-to-r from-[#1a1a1a] to-[#2d2d2d] border-b border-amber-500/30 z-10"></div>
-
-                <div className="absolute top-0 left-0 right-0 h-10 sm:h-12 flex items-center justify-center z-20">
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] flex items-center justify-center">
-                      <span className="text-white text-[8px] sm:text-[10px]">▶</span>
-                    </div>
-                    <span className="text-white text-[10px] sm:text-xs font-semibold tracking-wide">MUDGARVALE</span>
-                  </div>
-                </div>
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] flex items-center justify-center transition-all duration-300 group-hover:scale-110 shadow-lg">
-                    <span className="text-white text-xl sm:text-2xl ml-1">▶</span>
-                  </div>
-                </div>
-                <div className="absolute top-3 right-3 sm:top-4 sm:right-4 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[8px] sm:text-xs font-semibold bg-gradient-to-r from-[#f58529] to-[#dd2a7b] text-white shadow-md z-30">
-                  Reel
-                </div>
-                <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent">
-                  <p className="text-white text-[10px] sm:text-sm font-medium">Ashtha Jain</p>
-                  <p className="text-white/70 text-[8px] sm:text-xs">Health & Wellness Center</p>
-                </div>
-                <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                  <p className="text-white text-[10px] sm:text-sm">Watch full video →</p>
-                </div>
-              </div>
-            </a>
-
-            {/* Video 3 */}
-            <a
-              href="https://www.instagram.com/reel/DZ7vVUGFAd8/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
-              style={{ background: '#fff' }}
-            >
-              <div className="relative aspect-[9/16] overflow-hidden">
-                <iframe
-                  src="https://www.instagram.com/reel/DZ7vVUGFAd8/embed"
+                  src="https://www.instagram.com/reel/Df2JKLjxkHu/embed"
                   className="absolute inset-0 w-full h-full"
                   frameBorder="0"
                   scrolling="no"
@@ -556,7 +508,7 @@ const HomePage = () => {
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent">
                   <p className="text-white text-[10px] sm:text-sm font-medium">Happy Customer</p>
-                  <p className="text-white/70 text-[8px] sm:text-xs">10kg Mudgar Delivery</p>
+                  <p className="text-white/70 text-[8px] sm:text-xs">Real Strength. Real Stories.</p>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                   <p className="text-white text-[10px] sm:text-sm">Watch full video →</p>
@@ -564,9 +516,9 @@ const HomePage = () => {
               </div>
             </a>
 
-            {/* Video 4 */}
+            {/* Video 3 */}
             <a
-              href="https://www.instagram.com/reel/DaLIr7Up3Pk/"
+              href="https://www.instagram.com/reel/DfXDCVdhvjr/"
               target="_blank"
               rel="noopener noreferrer"
               className="group rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
@@ -574,7 +526,7 @@ const HomePage = () => {
             >
               <div className="relative aspect-[9/16] overflow-hidden">
                 <iframe
-                  src="https://www.instagram.com/reel/DaLIr7Up3Pk/embed"
+                  src="https://www.instagram.com/reel/DfXDCVdhvjr/embed"
                   className="absolute inset-0 w-full h-full"
                   frameBorder="0"
                   scrolling="no"
@@ -603,7 +555,55 @@ const HomePage = () => {
                   Reel
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent">
-                  <p className="text-white text-[10px] sm:text-sm font-medium">Customer Happiness</p>
+                  <p className="text-white text-[10px] sm:text-sm font-medium">Happy Customer</p>
+                  <p className="text-white/70 text-[8px] sm:text-xs">Real Strength. Real Stories.</p>
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  <p className="text-white text-[10px] sm:text-sm">Watch full video →</p>
+                </div>
+              </div>
+            </a>
+
+            {/* Video 4 */}
+            <a
+              href="https://www.instagram.com/reel/De1yaxwiDx8/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
+              style={{ background: '#fff' }}
+            >
+              <div className="relative aspect-[9/16] overflow-hidden">
+                <iframe
+                  src="https://www.instagram.com/reel/De1yaxwiDx8/embed"
+                  className="absolute inset-0 w-full h-full"
+                  frameBorder="0"
+                  scrolling="no"
+                  allowFullScreen
+                  loading="lazy"
+                />
+
+                <div className="absolute top-0 left-0 right-0 h-10 sm:h-12 bg-gradient-to-r from-[#1a1a1a] to-[#2d2d2d] border-b border-amber-500/30 z-10"></div>
+
+                <div className="absolute top-0 left-0 right-0 h-10 sm:h-12 flex items-center justify-center z-20">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] flex items-center justify-center">
+                      <span className="text-white text-[8px] sm:text-[10px]">▶</span>
+                    </div>
+                    <span className="text-white text-[10px] sm:text-xs font-semibold tracking-wide">MUDGARVALE</span>
+                  </div>
+                </div>
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] flex items-center justify-center transition-all duration-300 group-hover:scale-110 shadow-lg">
+                    <span className="text-white text-xl sm:text-2xl ml-1">▶</span>
+                  </div>
+                </div>
+                <div className="absolute top-3 right-3 sm:top-4 sm:right-4 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[8px] sm:text-xs font-semibold bg-gradient-to-r from-[#f58529] to-[#dd2a7b] text-white shadow-md z-30">
+                  Reel
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent">
+                  <p className="text-white text-[10px] sm:text-sm font-medium">Happy Customer</p>
                   <p className="text-white/70 text-[8px] sm:text-xs">Real Strength. Real Results.</p>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">

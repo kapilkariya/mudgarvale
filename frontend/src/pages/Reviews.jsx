@@ -143,6 +143,27 @@ const instagramReels = [
     title: 'Customer Happiness',
     subtitle: 'Real Strength. Real Results.'
   },
+  { 
+    id: 5, 
+    url: 'https://www.instagram.com/reel/Df2JKLjxkHu/',
+    embedUrl: 'https://www.instagram.com/reel/Df2JKLjxkHu/embed',
+    title: 'Happy Customer',
+    subtitle: 'Real Strength. Real Stories.'
+  },
+  { 
+    id: 6, 
+    url: 'https://www.instagram.com/reel/DfXDCVdhvjr/',
+    embedUrl: 'https://www.instagram.com/reel/DfXDCVdhvjr/embed',
+    title: 'Happy Customer',
+    subtitle: 'Real Strength. Real Stories.'
+  },
+  { 
+    id: 7, 
+    url: 'https://www.instagram.com/reel/De1yaxwiDx8/',
+    embedUrl: 'https://www.instagram.com/reel/De1yaxwiDx8/embed',
+    title: 'Happy Customer',
+    subtitle: 'Real Strength. Real Stories.'
+  },
 ];
 
   // YouTube Shorts data

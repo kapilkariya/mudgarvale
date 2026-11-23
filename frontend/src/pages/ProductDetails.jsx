@@ -168,7 +168,7 @@ const ProductDetails = () => {
     message += `*${product.name}*\n`;
     message += `Link: ${productLink}`;
 
-    const whatsappUrl = `https://wa.me/917016243133?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/919327223973?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
 
