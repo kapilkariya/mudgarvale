@@ -23,6 +23,9 @@ const ProductDetails = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [pincode, setPincode] = useState('');
   const [deliveryResult, setDeliveryResult] = useState(false);
+  const [deliveryLoading, setDeliveryLoading] = useState(false);
+  const [deliveryLocation, setDeliveryLocation] = useState('');
+  const [deliveryError, setDeliveryError] = useState('');
 
   // ✅ Whether this product has a minimum order quantity
   const requiresMinQty = product && MIN_QTY_PRODUCTS.includes(product.name);
@@ -154,8 +157,58 @@ const ProductDetails = () => {
     navigate('/cart');
   };
 
-  const handleCheckPincode = () => {
-    setDeliveryResult(true);
+  // ✅ Pincode check using free postalpincode.in API
+  const handleCheckPincode = async () => {
+    const pin = pincode.trim();
+
+    // Reset previous state
+    setDeliveryResult(false);
+    setDeliveryLocation('');
+    setDeliveryError('');
+
+    // Validate: must be exactly 6 digits
+    if (!/^\d{6}$/.test(pin)) {
+      setDeliveryError('Please enter a valid 6-digit PIN code.');
+      return;
+    }
+
+    setDeliveryLoading(true);
+
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+      const data = await res.json();
+
+      // API returns an array; first element holds status + PostOffice
+      const result = Array.isArray(data) ? data[0] : null;
+
+      if (
+        !result ||
+        result.Status !== 'Success' ||
+        !Array.isArray(result.PostOffice) ||
+        result.PostOffice.length === 0
+      ) {
+        setDeliveryError('Invalid PIN code or no delivery data found. Please check and try again.');
+        return;
+      }
+
+      // Handle multiple post offices under the same PIN — use the first (all share same district/state)
+      const first = result.PostOffice[0];
+      const district = first.District || first.Block || first.Name || '';
+      const state = first.State || '';
+
+      if (!district || !state) {
+        setDeliveryError('Could not determine delivery location for this PIN code.');
+        return;
+      }
+
+      setDeliveryLocation(`${district}, ${state}`);
+      setDeliveryResult(true);
+    } catch (err) {
+      console.error('Pincode check failed:', err);
+      setDeliveryError('Something went wrong while checking. Please try again.');
+    } finally {
+      setDeliveryLoading(false);
+    }
   };
 
   // ✅ WhatsApp order — opens chat with product name + link
@@ -431,26 +484,39 @@ const ProductDetails = () => {
                     type="text"
                     value={pincode}
                     onChange={(e) => {
-                      setPincode(e.target.value);
+                      const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      setPincode(val);
                       setDeliveryResult(false);
+                      setDeliveryError('');
+                      setDeliveryLocation('');
                     }}
                     placeholder="Enter pincode"
                     maxLength={6}
+                    inputMode="numeric"
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:border-[#5C3A21]"
                   />
                   <button
                     onClick={handleCheckPincode}
-                    className="px-5 py-2 bg-[#5C3A21] text-white font-medium rounded-lg hover:bg-[#4a2e1a] transition"
+                    disabled={deliveryLoading}
+                    className="px-5 py-2 bg-[#5C3A21] text-white font-medium rounded-lg hover:bg-[#4a2e1a] transition disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Check
+                    {deliveryLoading ? 'Checking...' : 'Check'}
                   </button>
                 </div>
 
                 {deliveryResult && (
                   <div className="mt-3 p-3 bg-green-50 border border-green-300 rounded-lg space-y-1">
-                    <p className="text-green-800 font-semibold">Delivery available</p>
+                    <p className="text-green-800 font-semibold">
+                      Delivery available in {deliveryLocation}.
+                    </p>
                     <p className="text-green-700 text-xs">Estimated: 1–2 weeks (made to order)</p>
                     <p className="text-green-700 text-xs">Cash on Delivery available</p>
+                  </div>
+                )}
+
+                {deliveryError && (
+                  <div className="mt-3 p-3 bg-red-50 border border-red-300 rounded-lg">
+                    <p className="text-red-700 text-sm">{deliveryError}</p>
                   </div>
                 )}
               </div>
