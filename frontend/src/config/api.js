@@ -30,7 +30,10 @@ export const fetchWithAuth = async (url, options = {}) => {
   
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: 'An error occurred' }));
-    throw new Error(error.message || `HTTP error! status: ${response.status}`);
+    const err = new Error(error.message || `HTTP error! status: ${response.status}`);
+    err.status = response.status;
+    err.data = error;
+    throw err;
   }
 
   return response.json();
@@ -225,4 +228,4 @@ export const adminAPI = {
   }),
   deleteCoupon: (id) => fetchWithAuth(`${API_URL}/admin/coupons/${id}`, { method: 'DELETE' }),
   toggleCouponListed: (id) => fetchWithAuth(`${API_URL}/admin/coupons/${id}/list`, { method: 'PATCH' }),
-};  
+};

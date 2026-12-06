@@ -93,11 +93,65 @@ const toggleCouponListed = async (req, res) => {
   }
 };
 
+// ✅ Special coupon code that uses weight-based discount
+const WEIGHT_DISCOUNT_CODE = 'SAVE50';
+
+// ✅ Per-category rate (₹ per unit of weight)
+const WEIGHT_DISCOUNT_RATES = {
+  mudgar: 50,
+  gada: 50,
+  senaboard: 75,
+  samtola: 50,
+};
+
+/**
+ * Compute discount for SAVE50 coupon based on total weight per category.
+ * Formula:
+ *   (total mudgar weight   × 50)
+ * + (total gada weight     × 50)
+ * + (total senaboard weight× 125)
+ * + (total samtola weight  × 50)
+ *
+ * Weight is taken from selectedWeight (numeric) multiplied by quantity.
+ *
+ * @param {Array} items - cart items: [{ category, selectedWeight, quantity }]
+ * @returns {number} raw discount amount (before clamping to subtotal)
+ */
+const computeCategoryWeightDiscount = (items = []) => {
+  if (!Array.isArray(items) || items.length === 0) return 0;
+
+  const weightByCategory = {
+    mudgar: 0,
+    gada: 0,
+    senaboard: 0,
+    samtola: 0,
+  };
+
+  for (const item of items) {
+    const category = String(item.category || '').toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(WEIGHT_DISCOUNT_RATES, category)) continue;
+
+    const weight = Number(item.selectedWeight);
+    const qty = Number(item.quantity) || 1;
+    if (!Number.isFinite(weight) || weight <= 0) continue;
+
+    weightByCategory[category] += weight * qty;
+  }
+
+  let discount = 0;
+  for (const [category, rate] of Object.entries(WEIGHT_DISCOUNT_RATES)) {
+    discount += weightByCategory[category] * rate;
+  }
+
+  return Math.round(discount);
+};
+
 // @desc    Validate a coupon against a subtotal (checkout)
 // @route   POST /api/orders/validate-coupon
 const validateCoupon = async (req, res) => {
   try {
-    const { code, subtotal } = req.body;
+    // ✅ Accept optional `items` for weight-based coupons
+    const { code, subtotal, items } = req.body;
 
     if (!code) {
       return res.status(400).json({ success: false, message: 'Coupon code is required' });
@@ -118,7 +172,28 @@ const validateCoupon = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid subtotal' });
     }
 
-    const { discountAmount, finalSubtotal } = computeDiscount(coupon, sub);
+    let discountAmount = 0;
+
+    // ✅ Special weight-based coupon
+    if (cleanCode === WEIGHT_DISCOUNT_CODE) {
+      if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Cart items are required for this coupon',
+        });
+      }
+      discountAmount = computeCategoryWeightDiscount(items);
+    } else {
+      // Normal percent / flat coupon
+      const result = computeDiscount(coupon, sub);
+      discountAmount = result.discountAmount;
+    }
+
+    // Clamp discount to subtotal and ensure non-negative
+    discountAmount = Math.min(discountAmount, sub);
+    discountAmount = Math.max(discountAmount, 0);
+
+    const finalSubtotal = sub - discountAmount;
 
     if (discountAmount <= 0) {
       return res.status(400).json({ success: false, message: 'Coupon gives no discount on this order' });
@@ -183,4 +258,5 @@ module.exports = {
   validateCoupon,
   getListedCoupons,
   computeDiscount,
+  computeCategoryWeightDiscount,
 };

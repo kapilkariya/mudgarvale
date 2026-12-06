@@ -217,31 +217,39 @@ const Checkout = () => {
   const amountToPayNow = paymentMethod === 'cod' ? codAdvance : total;
 
   const applyCouponByCode = async (codeToApply) => {
-    setCouponError('');
-    const code = String(codeToApply || '').trim().toUpperCase();
-    if (!code) {
-      setCouponError('Please enter a coupon code');
-      return;
+  setCouponError('');
+  const code = String(codeToApply || '').trim().toUpperCase();
+  if (!code) {
+    setCouponError('Please enter a coupon code');
+    return;
+  }
+  try {
+    setCouponLoading(true);
+
+    // ✅ Send cart items so the backend can compute weight-based discounts (e.g. SAVE50)
+    const items = cart.map((item) => ({
+      category: item.category,
+      selectedWeight: item.selectedWeight,
+      quantity: item.quantity,
+    }));
+
+    const res = await orderAPI.validateCoupon({ code, subtotal, items });
+    if (res?.data) {
+      setAppliedCoupon({
+        code: res.data.code,
+        type: res.data.type,
+        value: res.data.value,
+        discountAmount: res.data.discountAmount,
+      });
+      setCouponInput('');
     }
-    try {
-      setCouponLoading(true);
-      const res = await orderAPI.validateCoupon({ code, subtotal });
-      if (res?.data) {
-        setAppliedCoupon({
-          code: res.data.code,
-          type: res.data.type,
-          value: res.data.value,
-          discountAmount: res.data.discountAmount,
-        });
-        setCouponInput('');
-      }
-    } catch (err) {
-      setCouponError(err?.message || 'Invalid coupon');
-      setAppliedCoupon(null);
-    } finally {
-      setCouponLoading(false);
-    }
-  };
+  } catch (err) {
+    setCouponError(err?.message || 'Invalid coupon');
+    setAppliedCoupon(null);
+  } finally {
+    setCouponLoading(false);
+  }
+};
 
   const applyCoupon = () => applyCouponByCode(couponInput);
 
@@ -938,7 +946,7 @@ const Checkout = () => {
     </div>
 
     {/* Coupon section (single block) */}
-{/*     
+    
     <div className="mb-4 border-t pt-4">
       <div className="flex items-center justify-between mb-2">
         <label className="block text-gray-700 font-medium">Coupon</label>
@@ -958,11 +966,11 @@ const Checkout = () => {
           <div className="flex items-center gap-2">
             <span className="text-lg">🎟️</span>
             <span className="font-mono font-semibold text-green-800">{appliedCoupon.code}</span>
-            <span className="text-xs bg-green-200 text-green-800 px-2 py-0.5 rounded-full font-medium">
-              {appliedCoupon.type === 'percent'
+            {appliedCoupon.value>0 && <span className="text-xs bg-green-200 text-green-800 px-2 py-0.5 rounded-full font-medium">
+              {(appliedCoupon.type === 'percent')
                 ? `${appliedCoupon.value}% off`
                 : `₹${appliedCoupon.value} off`}
-            </span>
+            </span>}
           </div>
           {appliedCoupon.description && (
             <p className="text-xs text-green-700 mt-1.5">{appliedCoupon.description}</p>
@@ -999,7 +1007,7 @@ const Checkout = () => {
 
       {couponError && <p className="text-red-600 text-xs mt-2">{couponError}</p>}
     </div>
-     */}
+    
 
 
 
