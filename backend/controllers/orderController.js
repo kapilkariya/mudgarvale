@@ -7,7 +7,7 @@ const Coupon = require('../models/Coupon');
 const CheckoutSession = require('../models/CheckoutSession');
 const { calculateDeliveryCharge, calculateSubtotal } = require('../utils/deliveryCharge');
 const { sendOrderConfirmationEmail } = require('../utils/email');
-const { computeDiscount } = require('./couponController');
+const { computeDiscount, computeCategoryWeightDiscount } = require('./couponController');
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -51,9 +51,13 @@ const computeDeliveryCharge = (orderItems, address) => {
   return { isInternational: true, deliveryCharge: Math.round(cartTotalWeight * 1000) };
 };
 
+// ✅ Special weight-based coupon code (must match couponController)
+const WEIGHT_DISCOUNT_CODE = 'SAVE50';
+
 // ✅ Server-side coupon lookup + discount. Returns { couponCode, discountAmount, finalSubtotal }
 // silent on failure — no coupon applied if code is missing, invalid, or inactive.
-const applyCouponIfValid = async (couponCode, subtotal) => {
+// `items` is required for weight-based coupons like SAVE50.
+const applyCouponIfValid = async (couponCode, subtotal, items = []) => {
   const cleanCode = couponCode ? String(couponCode).trim().toUpperCase() : '';
   if (!cleanCode) {
     return { couponCode: '', discountAmount: 0, finalSubtotal: subtotal };
@@ -64,12 +68,33 @@ const applyCouponIfValid = async (couponCode, subtotal) => {
     return { couponCode: '', discountAmount: 0, finalSubtotal: subtotal };
   }
 
-  const { discountAmount, finalSubtotal } = computeDiscount(coupon, subtotal);
+  let discountAmount = 0;
+
+  if (cleanCode === WEIGHT_DISCOUNT_CODE) {
+    // ✅ Weight-based discount — depends on cart items, not on coupon.value
+    if (!Array.isArray(items) || items.length === 0) {
+      return { couponCode: '', discountAmount: 0, finalSubtotal: subtotal };
+    }
+    discountAmount = computeCategoryWeightDiscount(items);
+  } else {
+    // Normal percent / flat coupon
+    const result = computeDiscount(coupon, subtotal);
+    discountAmount = result.discountAmount;
+  }
+
+  // Clamp to subtotal and ensure non-negative
+  discountAmount = Math.min(discountAmount, subtotal);
+  discountAmount = Math.max(discountAmount, 0);
+
   if (discountAmount <= 0) {
     return { couponCode: '', discountAmount: 0, finalSubtotal: subtotal };
   }
 
-  return { couponCode: coupon.code, discountAmount, finalSubtotal };
+  return {
+    couponCode: coupon.code,
+    discountAmount,
+    finalSubtotal: subtotal - discountAmount,
+  };
 };
 
 // @desc    Create Razorpay order (not DB order)
@@ -89,7 +114,8 @@ const createOrder = async (req, res) => {
 
     // ✅ Apply coupon BEFORE freeGift eligibility check so gift eligibility stays
     //    based on the raw subtotal (coupons don't affect gift eligibility).
-    const { couponCode: appliedCode, discountAmount, finalSubtotal } = await applyCouponIfValid(couponCode, subtotal);
+    //    Pass orderItems so weight-based coupons (SAVE50) can compute correctly.
+    const { couponCode: appliedCode, discountAmount, finalSubtotal } = await applyCouponIfValid(couponCode, subtotal, orderItems);
 
     let validatedFreeGift = 0;
     if (freeGift === 1 || freeGift === 2) {
@@ -190,8 +216,9 @@ const verifyPayment = async (req, res) => {
     const { deliveryCharge } = computeDeliveryCharge(orderItems, address);
     const subtotal = calculateSubtotal(orderItems);
 
-    // ✅ Recompute discount on the server — never trust the frontend
-    const { couponCode: appliedCode, discountAmount, finalSubtotal } = await applyCouponIfValid(couponCode, subtotal);
+    // ✅ Recompute discount on the server — never trust the frontend.
+    //    Pass orderItems so weight-based coupons (SAVE50) compute correctly.
+    const { couponCode: appliedCode, discountAmount, finalSubtotal } = await applyCouponIfValid(couponCode, subtotal, orderItems);
     const totalAmount = finalSubtotal + deliveryCharge;
 
     const validatedFreeGift = (freeGift === 1 || freeGift === 2) && subtotal >= 3000 ? freeGift : 0;
