@@ -16,6 +16,7 @@ const getAllOrders = async (req, res) => {
     const formattedOrders = orders.map(order => ({
       _id: order._id,
       orderNumber: order.orderNumber,
+      referredBy: order.referredBy,
       user: order.userId,
       items: order.items,
       totalAmount: order.totalAmount,
@@ -69,6 +70,7 @@ const getOrdersPaginated = async (req, res) => {
     const formattedOrders = orders.map(order => ({
       _id: order._id,
       orderNumber: order.orderNumber,
+      referredBy: order.referredBy,
       user: order.userId,
       items: order.items,
       totalAmount: order.totalAmount,

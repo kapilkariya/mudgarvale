@@ -34,6 +34,28 @@ import Cancellation from "./pages/Cancellation";
 import Shipping from "./pages/Shipping";
 import SepPayement from "./pages/SepPayement";
 import Thankyou from "./pages/Thankyou";
+import { referralAPI } from "./config/api";
+import { saveReferralId } from "./utils/referral";
+import Refers from "./adminpages/Refers";
+
+const ReferralTracker = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    const referralId = new URLSearchParams(location.search).get('ref');
+    if (!referralId) return;
+
+    referralAPI.validate(referralId)
+      .then((response) => {
+        if (response?.data?.valid) saveReferralId(referralId);
+      })
+      .catch(() => {
+        // A failed validation must not overwrite an existing valid referral.
+      });
+  }, [location.search]);
+
+  return null;
+};
 
 const PromoPopup = () => {
   const [open, setOpen] = useState(false);
@@ -136,7 +158,9 @@ const AppRoutes = () => {
     if (window.fbq) window.fbq("track", "PageView");
   }, [location]);
   return (
-    <Routes>
+    <>
+      <ReferralTracker />
+      <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/blogs" element={<BlogsPage />} />
       <Route path="/blogs/:slug" element={<BlogDetail />} />
@@ -170,10 +194,12 @@ const AppRoutes = () => {
         <Route path="products/edit/:id" element={<EditProduct />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="coupons" element={<AdminCoupons />} />
+        <Route path="refers" element={<Refers/>} />
         <Route path="checkout-sessions" element={<AdminCheckoutSessions />} />
       </Route>
       <Route path="/admin-dashboard" element={<Navigate to="/admin" replace />} />
-    </Routes>
+      </Routes>
+    </>
   );
 };
 

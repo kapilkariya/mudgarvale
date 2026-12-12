@@ -79,6 +79,11 @@ const orderSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    referredBy: {
+      type: String,
+      default: null,
+      immutable: true,
+    },
     orderNumber: {
       type: String,
       unique: true,
@@ -182,4 +187,4 @@ orderSchema.pre('save', async function (next) {
   next();
 });
 
-module.exports = mongoose.model('Order', orderSchema);  
+module.exports = mongoose.model('Order', orderSchema);

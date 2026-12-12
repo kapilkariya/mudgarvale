@@ -35,6 +35,17 @@ const hasDecorItems = (order) => {
   return order.items.some((item) => item.category === 'decor');
 };
 
+// ✅ Only highlight when referredBy is one of the tracked referral IDs
+
+const REFERRAL_IDS = ['1', '2', '3'];
+const getReferralLabel = (order) => {
+  const ref = order?.referredBy;
+  if (ref === null || ref === undefined || ref === '' || ref === 0 || ref === '0') return null;
+  const refStr = String(ref).trim();
+  if (!REFERRAL_IDS.includes(refStr)) return null;   // ← only 1, 2, 3 get highlighted
+  return `REF ${refStr}`;
+};
+
 // ✅ Categories for the Add Product dropdown
 const PRODUCT_CATEGORIES = ['mudgar', 'gada', 'samtola', 'senaboard', 'sticks', 'decor'];
 
@@ -381,7 +392,8 @@ const AdminOrders = () => {
   const formatPrice = (price) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(price || 0);
   const getStatus = (status) => statusOptions.find((option) => option.value === status) || { label: status, color: 'bg-gray-100 text-gray-800' };
   const formatDate = (date) => new Date(date).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const prepareExportData = (ordersToExport) => {
+
+  const prepareExportData = (ordersToExport) => {
   const rows = [];
 
   ordersToExport.forEach((order) => {
@@ -432,6 +444,10 @@ const prepareExportData = (ordersToExport) => {
 🌙
  `).join('; ') || '';
 
+    // ✅ Referral label for export — only REFERRAL_IDS get a label, others stay empty
+    const refStr = String(order?.referredBy ?? '').trim();
+    const referralLabel = REFERRAL_IDS.includes(refStr) ? refStr : '';
+
     const baseRow = {
       'Row Type': 'Full Order',
       'Order Number': order.orderNumber || '',
@@ -455,6 +471,7 @@ const prepareExportData = (ordersToExport) => {
       'Special Items': specialItems,
       'Decor Items': decorItems,
       'Free Gift': getFreeGiftLabel(order.freeGift) || '',
+      'Referral': referralLabel, // ✅ New column
     };
 
     // ---------- Split items ----------
@@ -530,6 +547,7 @@ const prepareExportData = (ordersToExport) => {
 
   return rows;
 };
+
   const exportToExcel = async () => {
     try {
       let ordersToExport;
@@ -555,7 +573,7 @@ const prepareExportData = (ordersToExport) => {
         { wch: 15 }, { wch: 12 }, { wch: 40 }, { wch: 15 }, { wch: 15 },
         { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 20 },
         { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 35 }, { wch: 20 },
-        { wch: 20 },
+        { wch: 20 }, { wch: 12 }, // ✅ width for Referral column
       ];
       XLSX.utils.book_append_sheet(workbook, ws, "Orders");
 
@@ -833,6 +851,10 @@ const OrderCard = ({ order, expanded, toggle, openEdit, status, statusOptions, u
   const subtotal = order.totalAmount - (order.deliveryCharge || 0);
   const deliveryCharge = order.deliveryCharge || 0;
 
+  // ✅ Referral info
+  const referralLabel = getReferralLabel(order);
+  const isReferred = !!referralLabel;
+
   const hasSpecialProducts = (order) => {
     if (!order.items || !order.items.length) return false;
     return order.items.some(item => SPECIAL_PRODUCT_NAMES.includes(item.name));
@@ -858,12 +880,17 @@ const OrderCard = ({ order, expanded, toggle, openEdit, status, statusOptions, u
     paymentStatusColor = 'text-orange-600';
   }
 
-  return <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+  return <div className={`bg-white rounded-xl shadow-sm border overflow-hidden ${isReferred ? 'border-red-400' : 'border-gray-100'}`}>
     <div className="p-4 cursor-pointer active:bg-gray-50" onClick={toggle}>
       <div className="flex justify-between items-start mb-2">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-[#5C3A21] text-sm">#{order.orderNumber}</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`font-semibold text-sm ${isReferred ? 'text-red-600' : 'text-[#5C3A21]'}`}>#{order.orderNumber}</span>
+            {isReferred && (
+              <span className="text-xs bg-red-600 text-white px-2 py-0.5 rounded-full font-bold">
+                {referralLabel}
+              </span>
+            )}
             {hasSpecialProducts(order) && (<span className="text-red-500 text-lg" title="Contains special products">⭐⭐⭐</span>)}
             {hasDecorItems(order) && (<span className="text-indigo-500 text-lg" title="Contains decor items">🌙🌙
               🌙
@@ -882,7 +909,7 @@ const OrderCard = ({ order, expanded, toggle, openEdit, status, statusOptions, u
           <p className="text-sm text-gray-600">{order.user?.name || order.address?.name || 'N/A'}</p>
           <p className="text-xs text-gray-500">{order.user?.email || order.address?.email}</p>
         </div>
-        <p className="font-bold text-gray-900">{formatPrice(order.totalAmount)}</p>
+        <p className={`font-bold ${isReferred ? 'text-red-600' : 'text-gray-900'}`}>{formatPrice(order.totalAmount)}</p>
       </div>
     </div>
     {expanded && <div className="border-t border-gray-100 p-4 bg-gray-50 space-y-4">

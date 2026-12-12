@@ -174,6 +174,10 @@ export const configAPI = {
   get: () => fetchWithAuth(`${API_URL}/config`),
 };
 
+export const referralAPI = {
+  validate: (referralId) => fetchWithAuth(`${API_URL}/referrals/${encodeURIComponent(referralId)}/validate`),
+};
+
 // Admin API calls
 export const adminAPI = {
   // Products

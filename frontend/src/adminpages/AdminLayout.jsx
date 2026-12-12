@@ -22,6 +22,7 @@ const AdminLayout = () => {
     { path: '/admin/products', label: 'Products', icon: '📦' },
     { path: '/admin/orders', label: 'Orders', icon: '🛒' },
     { path: '/admin/coupons', label: 'Coupons', icon: '🎟️' },
+    { path: '/admin/refers', label: 'Refers', icon: '📦' },
     { path: '/admin/checkout-sessions', label: 'Checkout Sessions', icon: '🧾' },
     { path: '/', label: 'Back to Store', icon: '🏠' },
   ];

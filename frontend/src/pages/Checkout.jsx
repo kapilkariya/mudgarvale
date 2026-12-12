@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext';
 import { orderAPI, configAPI, addressAPI, checkoutSessionAPI } from '../config/api';
 import { calculateDeliveryCharge } from '../utils/deliveryCharge';
 import { Country } from 'country-state-city';
+import { getReferralId } from '../utils/referral';
 
 const MIN_QTY_PRODUCTS = ['Tar Sort Danda','Premium Cobra Sort Danda'];
 
@@ -408,6 +409,7 @@ const Checkout = () => {
         address,
         freeGift: isEligibleForFreeGift ? freeGift : 0,
         couponCode: appliedCoupon?.code || '',
+        referredBy: getReferralId(),
       };
 
       const response = await orderAPI.create(orderData);

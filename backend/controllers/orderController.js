@@ -8,6 +8,7 @@ const CheckoutSession = require('../models/CheckoutSession');
 const { calculateDeliveryCharge, calculateSubtotal } = require('../utils/deliveryCharge');
 const { sendOrderConfirmationEmail } = require('../utils/email');
 const { computeDiscount, computeCategoryWeightDiscount } = require('./couponController');
+const { validatedReferralIdOrNull } = require('../utils/referral');
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -101,8 +102,9 @@ const applyCouponIfValid = async (couponCode, subtotal, items = []) => {
 // @route   POST /api/orders
 const createOrder = async (req, res) => {
   try {
-    const { items, paymentMethod, address, freeGift, couponCode } = req.body;
+    const { items, paymentMethod, address, freeGift, couponCode, referredBy } = req.body;
     const userId = req.user.id;
+    const validatedReferralId = validatedReferralIdOrNull(referredBy);
 
     const orderItems = await addCategoriesToItems(items);
     const { isInternational, deliveryCharge } = computeDeliveryCharge(orderItems, address);
@@ -147,6 +149,7 @@ const createOrder = async (req, res) => {
 
     const pendingOrder = await Order.create({
       userId,
+      referredBy: validatedReferralId,
       items: orderItems,
       subtotal,
       discountAmount,
@@ -174,6 +177,7 @@ const createOrder = async (req, res) => {
           subtotal,
           discountAmount,
           couponCode: appliedCode,
+          referredBy: validatedReferralId,
           totalAmount: finalTotal,
           deliveryCharge,
           paymentMethod,
@@ -210,7 +214,7 @@ const verifyPayment = async (req, res) => {
       return res.status(200).json({ success: true, message: 'Payment was already verified and the order is confirmed', data: existingOrder });
     }
 
-    const { items, paymentMethod, address, freeGift, couponCode } = orderData;
+    const { items, paymentMethod, address, freeGift, couponCode, referredBy } = orderData;
     const userId = req.user.id;
     const orderItems = await addCategoriesToItems(items);
     const { deliveryCharge } = computeDeliveryCharge(orderItems, address);
@@ -258,6 +262,7 @@ const verifyPayment = async (req, res) => {
     } else {
       order = await Order.create({
         userId,
+        referredBy: validatedReferralIdOrNull(referredBy),
         items: orderItems,
         subtotal,
         couponCode: appliedCode,
