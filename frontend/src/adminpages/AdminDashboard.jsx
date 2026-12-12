@@ -401,7 +401,7 @@ const AdminDashboard = () => {
     <div className="px-4 pb-8">
       <div className='h-20'></div>
       {/* Developer-only button */}
-      <div className="bg-white rounded-xl shadow-sm p-6 mb-8 border-2 border-red-200">
+      {/* <div className="bg-white rounded-xl shadow-sm p-6 mb-8 border-2 border-red-200">
         <h2 className="text-lg font-bold text-red-700 mb-3">🛠 Developer Tools</h2>
         <button
           onClick={async () => {
@@ -426,6 +426,28 @@ const AdminDashboard = () => {
           {devBusy ? 'Working…' : 'Run Rename Script'}
         </button>
         {devMsg && <p className="mt-3 text-sm text-gray-700">{devMsg}</p>}
+      </div> */}
+
+
+      <div className="mb-6">
+        <Link
+          to="/admin/refers"
+          className="flex items-center justify-between p-5 rounded-xl shadow-sm hover:shadow-md transition border-l-4 border-red-600 bg-gradient-to-r from-red-50 to-white"
+        >
+          <div className="flex items-center">
+            <span className="text-3xl mr-4">🔗</span>
+            <div>
+              <p className="text-xs uppercase tracking-wide text-red-600 font-semibold">
+                Referrals
+              </p>
+              <p className="text-lg font-bold text-gray-900">View Referral Orders</p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Orders placed using referral links
+              </p>
+            </div>
+          </div>
+          <span className="text-red-600 text-2xl">→</span>
+        </Link>
       </div>
       <h1 className="text-2xl font-bold text-gray-900 mb-2">Dashboard</h1>
       <p className="text-gray-600 mb-8">Welcome to your admin panel</p>
