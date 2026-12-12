@@ -37,7 +37,7 @@ const hasDecorItems = (order) => {
 
 // ✅ Only highlight when referredBy is one of the tracked referral IDs
 
-const REFERRAL_IDS = ['1', '2', '3'];
+const REFERRAL_IDS = ['1'];
 const getReferralLabel = (order) => {
   const ref = order?.referredBy;
   if (ref === null || ref === undefined || ref === '' || ref === 0 || ref === '0') return null;

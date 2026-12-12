@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { adminAPI } from '../config/api';
 
 // ✅ Array of referral IDs you want to show (only these referred orders will appear)
-const REFERRAL_IDS = ['1', '2', '3'];
+const REFERRAL_IDS = ['1'];
 
 // ✅ Helper: does this order have a referral that is in our list?
 const getReferralLabel = (order) => {
