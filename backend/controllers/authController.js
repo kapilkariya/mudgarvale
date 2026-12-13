@@ -2,6 +2,7 @@ const User = require('../models/User');
 const OTP = require('../models/OTP');
 const { generateOTP, sendOTPEmail } = require('../utils/email');
 const { sendTokenResponse } = require('../utils/jwt');
+const { isMiddlemanEmail } = require('../utils/middleman');
 
 // @desc    Send OTP for signup
 // @route   POST /api/auth/send-signup-otp
@@ -257,7 +258,7 @@ const getMe = async (req, res) => {
     const user = await User.findById(req.user.id).select('-password');
     res.status(200).json({
       success: true,
-      data: user,
+      data: { ...user.toObject(), isMiddleman: isMiddlemanEmail(user.email) },
     });
   } catch (error) {
     res.status(500).json({

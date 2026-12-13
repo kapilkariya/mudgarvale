@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { isMiddlemanEmail } = require('./middleman');
 
 // Generate JWT token
 const generateToken = (id) => {
@@ -28,6 +29,7 @@ const sendTokenResponse = (user, statusCode, res) => {
       name: user.name,
       email: user.email,
       role: user.role,
+      isMiddleman: isMiddlemanEmail(user.email),
     },
   });
 };

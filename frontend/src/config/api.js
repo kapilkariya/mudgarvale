@@ -178,6 +178,10 @@ export const referralAPI = {
   validate: (referralId) => fetchWithAuth(`${API_URL}/referrals/${encodeURIComponent(referralId)}/validate`),
 };
 
+export const partnerAPI = {
+  getDashboard: () => fetchWithAuth(`${API_URL}/partner/dashboard`),
+};
+
 // Admin API calls
 export const adminAPI = {
   // Products

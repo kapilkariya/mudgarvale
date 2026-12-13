@@ -37,6 +37,7 @@ import Thankyou from "./pages/Thankyou";
 import { referralAPI } from "./config/api";
 import { saveReferralId } from "./utils/referral";
 import Refers from "./adminpages/Refers";
+import PartnerDashboard from "./pages/PartnerDashboard";
 
 const ReferralTracker = () => {
   const location = useLocation();
@@ -187,6 +188,7 @@ const AppRoutes = () => {
       <Route path="/products/yoga" element={<Products />} />
       <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
       <Route path="/my-orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+      <Route path="/partner/dashboard" element={<ProtectedRoute partnerOnly={true}><PartnerDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute adminOnly={true}><AdminLayout /></ProtectedRoute>}>
         <Route index element={<AdminDashboard />} />
         <Route path="products" element={<AdminProducts />} />

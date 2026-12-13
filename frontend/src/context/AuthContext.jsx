@@ -78,6 +78,8 @@ export const AuthProvider = ({ children }) => {
     return user?.role === 'admin';
   };
 
+  const isMiddleman = () => user?.isMiddleman === true;
+
   const isAuthenticated = () => {
     return !!user;
   };
@@ -91,6 +93,7 @@ export const AuthProvider = ({ children }) => {
     sendLoginOTP,
     sendSignupOTP,
     isAdmin,
+    isMiddleman,
     isAuthenticated,
   };
 

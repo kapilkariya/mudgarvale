@@ -30,6 +30,7 @@ const adminRoutes   = require('./routes/adminRoutes');
 const feedRoutes = require('./routes/feedRoutes');
 const checkoutSessionRoutes = require('./routes/checkoutSessionRoutes');
 const referralRoutes = require('./routes/referralRoutes');
+const partnerRoutes = require('./routes/partnerRoutes');
 
 
 const app = express();
@@ -75,6 +76,7 @@ app.use('/api/config',    configRoutes);
 app.use('/api/admin',     adminRoutes);
 app.use('/api/checkout-session', checkoutSessionRoutes);
 app.use('/api/referrals', referralRoutes);
+app.use('/api/partner', partnerRoutes);
 
 
 // Serve React frontend (must be after API routes)

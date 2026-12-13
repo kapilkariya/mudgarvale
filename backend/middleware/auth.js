@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { isMiddlemanEmail } = require('../utils/middleman');
 
 // Verify JWT token and attach user to request
 const protect = async (req, res, next) => {
@@ -62,4 +63,9 @@ const adminOnly = (req, res, next) => {
   }
 };
 
-module.exports = { protect, adminOnly };
+const middlemanOnly = (req, res, next) => {
+  if (req.user && isMiddlemanEmail(req.user.email)) return next();
+  return res.status(403).json({ success: false, message: 'Not authorized for middleman dashboard access' });
+};
+
+module.exports = { protect, adminOnly, middlemanOnly };

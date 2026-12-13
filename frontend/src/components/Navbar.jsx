@@ -9,7 +9,7 @@ const Navbar = () => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, isAuthenticated, isAdmin, logout } = useAuth()
+  const { user, isAuthenticated, isAdmin, isMiddleman, logout } = useAuth()
   const { getCartCount } = useCart()
   const cartCount = getCartCount()
 
@@ -48,6 +48,8 @@ const Navbar = () => {
       navigate('/my-orders')
     } else if (action === 'admin') {
       navigate('/admin-dashboard')
+    } else if (action === 'partner') {
+      navigate('/partner/dashboard')
     }
     setIsProfileDropdownOpen(false)
   }
@@ -286,6 +288,14 @@ const Navbar = () => {
                           ⚙️ Admin Panel
                         </div>
                       )}
+                      {isMiddleman() && (
+                        <div
+                          onClick={() => handleProfileAction('partner')}
+                          style={{ padding: '12px 16px', color: '#FFD700', cursor: 'pointer', transition: 'all 0.2s ease', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
+                          onMouseEnter={(e) => { e.target.style.backgroundColor = '#D4A373'; e.target.style.color = '#3B1408'; }}
+                          onMouseLeave={(e) => { e.target.style.backgroundColor = 'transparent'; e.target.style.color = '#FFD700'; }}
+                        >📊 Middleman Dashboard</div>
+                      )}
 
                       {/* Logout */}
                       <div
@@ -386,6 +396,9 @@ const Navbar = () => {
               >
                 ⚙️ Admin Panel
               </div>
+            )}
+            {isMiddleman() && (
+              <div onClick={() => handleProfileAction('partner')} style={{ padding: '1rem 1.5rem', color: '#FFD700', cursor: 'pointer', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>📊 Middleman Dashboard</div>
             )}
             <div
               onClick={() => handleProfileAction('logout')}
