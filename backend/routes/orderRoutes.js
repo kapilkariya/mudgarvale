@@ -7,21 +7,20 @@ const {
   getOrderById,
 } = require('../controllers/orderController');
 const { validateCoupon, getListedCoupons } = require('../controllers/couponController');
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.use(protect);
-
-router.route('/').post(createOrder);
-router.route('/verify-payment').post(verifyPayment);
-router.route('/cancel-pending').post(cancelPendingOrder);
-router.route('/my-orders').get(getMyOrders);
+// Checkout endpoints accept both logged-in users and guests.
+router.route('/').post(optionalAuth, createOrder);
+router.route('/verify-payment').post(optionalAuth, verifyPayment);
+router.route('/cancel-pending').post(optionalAuth, cancelPendingOrder);
+router.route('/my-orders').get(protect, getMyOrders);
 
 // Coupon endpoints (checkout page)
-router.route('/validate-coupon').post(validateCoupon);
-router.route('/listed-coupons').get(getListedCoupons);
+router.route('/validate-coupon').post(optionalAuth, validateCoupon);
+router.route('/listed-coupons').get(optionalAuth, getListedCoupons);
 
-router.route('/:id').get(getOrderById);
+router.route('/:id').get(protect, getOrderById);
 
 module.exports = router;

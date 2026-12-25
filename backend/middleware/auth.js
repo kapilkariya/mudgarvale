@@ -51,6 +51,35 @@ const protect = async (req, res, next) => {
   }
 };
 
+// Attach req.user when a valid token is present, but allow guest (unauthenticated) requests.
+const optionalAuth = async (req, res, next) => {
+  try {
+    let token;
+
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+
+    if (!token && req.cookies?.token) {
+      token = req.cookies.token;
+    }
+
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const user = await User.findById(decoded.id).select('-password');
+        if (user) req.user = user;
+      } catch (error) {
+        // Invalid/expired token — treat the request as a guest.
+      }
+    }
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Check if user is admin
 const adminOnly = (req, res, next) => {
   if (req.user && req.user.role === 'admin') {
@@ -68,4 +97,4 @@ const middlemanOnly = (req, res, next) => {
   return res.status(403).json({ success: false, message: 'Not authorized for middleman dashboard access' });
 };
 
-module.exports = { protect, adminOnly, middlemanOnly };
+module.exports = { protect, optionalAuth, adminOnly, middlemanOnly };

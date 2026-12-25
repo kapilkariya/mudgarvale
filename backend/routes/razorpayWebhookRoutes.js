@@ -65,14 +65,15 @@ const saveCapturedPayment = async (payment) => {
     console.log(`[webhook] Confirmation email already sent for ${order.orderNumber}, skipping`);
   } else {
     try {
-      const user = await User.findById(order.userId).select('email name');
-      const confirmationEmail = user?.email;
+      // Registered users get mail at their account email; guests at the order's address email.
+      const user = order.userId ? await User.findById(order.userId).select('email name') : null;
+      const confirmationEmail = user?.email || order.address?.email;
 
-      if (!confirmationEmail) throw new Error('No account email on user');
+      if (!confirmationEmail) throw new Error('No recipient email is available for this order');
 
       const emailResult = await sendOrderConfirmationEmail(
         confirmationEmail,
-        user?.name || 'Customer',
+        user?.name || order.address?.name || 'Customer',
         order.orderNumber
       );
 
@@ -85,15 +86,17 @@ const saveCapturedPayment = async (payment) => {
     }
   }
 
-  // ✅ Order confirmed — remove this user's CheckoutSession.
+  // ✅ Order confirmed — remove this user's CheckoutSession (registered users only).
   // Non-blocking: a cleanup failure must never break order confirmation.
-  try {
-    const deleted = await CheckoutSession.deleteOne({ userId: order.userId });
-    if (deleted.deletedCount > 0) {
-      console.log(`CheckoutSession cleared for user ${order.userId} (webhook)`);
+  if (order.userId) {
+    try {
+      const deleted = await CheckoutSession.deleteOne({ userId: order.userId });
+      if (deleted.deletedCount > 0) {
+        console.log(`CheckoutSession cleared for user ${order.userId} (webhook)`);
+      }
+    } catch (sessionErr) {
+      console.error('Failed to clear CheckoutSession (webhook):', sessionErr);
     }
-  } catch (sessionErr) {
-    console.error('Failed to clear CheckoutSession (webhook):', sessionErr);
   }
 
   return order;

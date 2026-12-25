@@ -186,7 +186,7 @@ const AppRoutes = () => {
       <Route path="/products/decor" element={<Products />} />
       <Route path="/products/sticks" element={<Products />} />
       <Route path="/products/yoga" element={<Products />} />
-      <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+      <Route path="/checkout" element={<Checkout />} />
       <Route path="/my-orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
       <Route path="/partner/dashboard" element={<ProtectedRoute partnerOnly={true}><PartnerDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute adminOnly={true}><AdminLayout /></ProtectedRoute>}>

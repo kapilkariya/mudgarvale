@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { orderAPI, configAPI, addressAPI, checkoutSessionAPI } from '../config/api';
+import { useAuth } from '../context/AuthContext';
 import { calculateDeliveryCharge } from '../utils/deliveryCharge';
 import { Country } from 'country-state-city';
 import { getReferralId } from '../utils/referral';
@@ -87,6 +88,8 @@ const Checkout = () => {
   }, []);
   const navigate = useNavigate();
   const { cart, getCartTotal, clearCart } = useCart();
+  const { isAuthenticated } = useAuth();
+  const guestMode = !isAuthenticated();
 
   const [razorpayKeyId, setRazorpayKeyId] = useState('');
   const [configLoading, setConfigLoading] = useState(true);
@@ -129,7 +132,15 @@ const Checkout = () => {
   const hasMinQtyViolation = cart.some((item) => item.quantity < getMinQty(item));
   const violatedItems = cart.filter((item) => item.quantity < getMinQty(item));
 
-  const hasSavedAddress = (!useNewAddress && !!selectedAddressId) || addressSaved;
+  // Guests enter delivery details directly in the form (no saved addresses).
+  const guestDetailsReady =
+    ['name', 'email', 'phone', 'address', 'city', 'state', 'pincode'].every((f) =>
+      String(formData[f] || '').trim()
+    ) && formData.phone.length === 10;
+
+  const hasSavedAddress = guestMode
+    ? guestDetailsReady
+    : ((!useNewAddress && !!selectedAddressId) || addressSaved);
 
   const effectiveCountry = (() => {
     if (!useNewAddress && selectedAddressId) {
@@ -149,35 +160,38 @@ const Checkout = () => {
     return sum + (Number.isFinite(w) ? w : 0) * item.quantity;
   }, 0);
 
-  // Fetch config + addresses
+  // Fetch config + addresses (addresses only for logged-in users)
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [configResponse, addressesResponse] = await Promise.all([
-          configAPI.get(),
-          addressAPI.getAll(),
-        ]);
-
+        const configResponse = await configAPI.get();
         if (configResponse.success) {
           setRazorpayKeyId(configResponse.data.razorpayKeyId || '');
         }
-
-        if (addressesResponse.success) {
-          setSavedAddresses(addressesResponse.data);
-          const defaultAddr = addressesResponse.data.find((a) => a.isDefault);
-          if (defaultAddr) setSelectedAddressId(defaultAddr._id);
-          else if (addressesResponse.data.length > 0) setSelectedAddressId(addressesResponse.data[0]._id);
-          else setUseNewAddress(true);
-
-          const effectiveAddr =
-            addressesResponse.data.find((a) => a.isDefault) || addressesResponse.data[0];
-          if (effectiveAddr) syncCheckoutSession(effectiveAddr);
-        }
       } catch (err) {
-        console.error('Failed to fetch data:', err);
-      } finally {
-        setConfigLoading(false);
+        console.error('Failed to fetch config:', err);
       }
+
+      if (!guestMode) {
+        try {
+          const addressesResponse = await addressAPI.getAll();
+          if (addressesResponse.success) {
+            setSavedAddresses(addressesResponse.data);
+            const defaultAddr = addressesResponse.data.find((a) => a.isDefault);
+            if (defaultAddr) setSelectedAddressId(defaultAddr._id);
+            else if (addressesResponse.data.length > 0) setSelectedAddressId(addressesResponse.data[0]._id);
+            else setUseNewAddress(true);
+
+            const effectiveAddr =
+              addressesResponse.data.find((a) => a.isDefault) || addressesResponse.data[0];
+            if (effectiveAddr) syncCheckoutSession(effectiveAddr);
+          }
+        } catch (err) {
+          console.error('Failed to fetch addresses:', err);
+        }
+      }
+
+      setConfigLoading(false);
     };
     fetchData();
   }, []);
@@ -261,7 +275,7 @@ const Checkout = () => {
   };
 
   const syncCheckoutSession = (addressObj) => {
-    if (!addressObj) return;
+    if (!addressObj || guestMode) return;
     checkoutSessionAPI
       .save({ address: addressObj, items: cart, totalAmount: total })
       .catch((err) => console.error('CheckoutSession sync failed:', err));
@@ -276,6 +290,7 @@ const Checkout = () => {
   const validateForm = () => {
     if (!useNewAddress && selectedAddressId) return null;
     if (!formData.name.trim()) return 'Please enter your name';
+    if (!formData.email.trim()) return 'Please enter your email';
     if (!formData.phone.trim()) return 'Please enter your phone number';
     if (!formData.address.trim()) return 'Please enter your address';
     if (!formData.city.trim()) return 'Please enter your city';
@@ -287,6 +302,7 @@ const Checkout = () => {
 
   const validateAddressOnly = () => {
     if (!formData.name.trim()) return 'Please enter your name';
+    if (!formData.email.trim()) return 'Please enter your email';
     if (!formData.phone.trim()) return 'Please enter your phone number';
     if (!formData.address.trim()) return 'Please enter your address';
     if (!formData.city.trim()) return 'Please enter your city';
@@ -384,7 +400,11 @@ const Checkout = () => {
     setError('');
 
     if (!hasSavedAddress) {
-      setError('Please save your address before proceeding to payment.');
+      setError(
+        guestMode
+          ? 'Please complete all delivery details before proceeding to payment.'
+          : 'Please save your address before proceeding to payment.'
+      );
       return;
     }
     if (hasMinQtyViolation) {
@@ -619,7 +639,7 @@ const Checkout = () => {
                   </div>
                 )}
 
-                {useNewAddress && (
+                {(useNewAddress || guestMode) && (
                   <div className="space-y-4 pt-4 border-t">
                     <div>
                       <label className="block text-gray-700 font-medium mb-2">Full Name *</label>
@@ -765,6 +785,7 @@ const Checkout = () => {
                       />
                     </div>
 
+                    {!guestMode && (
                     <div className="pt-2">
                       <button
                         type="button"
@@ -785,6 +806,7 @@ const Checkout = () => {
                         </p>
                       )}
                     </div>
+                    )}
                   </div>
                 )}
 
@@ -886,7 +908,7 @@ const Checkout = () => {
                   </div>
                 )}
 
-                {!hasSavedAddress && (
+                {!guestMode && !hasSavedAddress && (
                   <div className="p-3 bg-amber-50 border border-amber-300 rounded-lg text-sm text-amber-800">
                     ⚠️ Please save your address first to enable payment.
                   </div>
@@ -898,7 +920,9 @@ const Checkout = () => {
                   className="w-full py-3 bg-[#5C3A21] text-white font-semibold rounded-lg hover:bg-[#4a2e1a] transition disabled:opacity-50 disabled:cursor-not-allowed mt-6"
                 >
                   {!hasSavedAddress
-                    ? 'Save address to continue'
+                    ? guestMode
+                      ? 'Complete details to continue'
+                      : 'Save address to continue'
                     : hasMinQtyViolation
                     ? 'Fix quantities to continue'
                     : loading

@@ -98,13 +98,32 @@ const applyCouponIfValid = async (couponCode, subtotal, items = []) => {
   };
 };
 
+const ADDRESS_REQUIRED_FIELDS = ['name', 'email', 'phone', 'address', 'city', 'state', 'pincode'];
+
+const getAddressValidationError = (address) => {
+  if (!address || typeof address !== 'object') return 'Delivery address is required';
+  for (const field of ADDRESS_REQUIRED_FIELDS) {
+    if (!String(address[field] || '').trim()) return `Delivery address is missing ${field}`;
+  }
+  return null;
+};
+
 // @desc    Create Razorpay order (not DB order)
 // @route   POST /api/orders
 const createOrder = async (req, res) => {
   try {
     const { items, paymentMethod, address, freeGift, couponCode, referredBy } = req.body;
-    const userId = req.user.id;
+    const userId = req.user?.id || null;
     const validatedReferralId = validatedReferralIdOrNull(referredBy);
+
+    const addressError = getAddressValidationError(address);
+    if (addressError) {
+      return res.status(400).json({ success: false, message: addressError });
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, message: 'Order must contain at least one item' });
+    }
 
     const orderItems = await addCategoriesToItems(items);
     const { isInternational, deliveryCharge } = computeDeliveryCharge(orderItems, address);
@@ -215,7 +234,13 @@ const verifyPayment = async (req, res) => {
     }
 
     const { items, paymentMethod, address, freeGift, couponCode, referredBy } = orderData;
-    const userId = req.user.id;
+    const userId = req.user?.id || null;
+
+    const addressError = getAddressValidationError(address);
+    if (addressError) {
+      return res.status(400).json({ success: false, message: addressError });
+    }
+
     const orderItems = await addCategoriesToItems(items);
     const { deliveryCharge } = computeDeliveryCharge(orderItems, address);
     const subtotal = calculateSubtotal(orderItems);
@@ -227,11 +252,16 @@ const verifyPayment = async (req, res) => {
 
     const validatedFreeGift = (freeGift === 1 || freeGift === 2) && subtotal >= 3000 ? freeGift : 0;
 
+    // The pending order created by /api/orders stores the authoritative payment method —
+    // never trust the client-supplied orderData.paymentMethod for an existing order.
+    let order = await Order.findOne({ razorpayOrderId: razorpay_order_id });
+    const effectivePaymentMethod = order?.paymentMethod || paymentMethod;
+
     const codAdvance = deliveryCharge;
-    const remainingAmount = paymentMethod === 'cod' ? totalAmount - codAdvance : 0;
+    const remainingAmount = effectivePaymentMethod === 'cod' ? totalAmount - codAdvance : 0;
 
     let paymentStatus, paidAmount;
-    if (paymentMethod === 'cod') {
+    if (effectivePaymentMethod === 'cod') {
       paymentStatus = 'partial_paid';
       paidAmount = codAdvance;
     } else {
@@ -239,7 +269,6 @@ const verifyPayment = async (req, res) => {
       paidAmount = totalAmount;
     }
 
-    let order = await Order.findOne({ razorpayOrderId: razorpay_order_id });
     if (order) {
       order.razorpayPaymentId = razorpay_payment_id;
       order.paymentStatus = paymentStatus;
@@ -253,11 +282,13 @@ const verifyPayment = async (req, res) => {
       order.totalAmount = totalAmount;
       await order.save();
 
-      try {
-        const deleted = await CheckoutSession.deleteOne({ userId: req.user.id });
-        if (deleted.deletedCount > 0) console.log(`CheckoutSession cleared for user ${req.user.id}`);
-      } catch (sessionErr) {
-        console.error('Failed to clear CheckoutSession:', sessionErr);
+      if (req.user?.id) {
+        try {
+          const deleted = await CheckoutSession.deleteOne({ userId: req.user.id });
+          if (deleted.deletedCount > 0) console.log(`CheckoutSession cleared for user ${req.user.id}`);
+        } catch (sessionErr) {
+          console.error('Failed to clear CheckoutSession:', sessionErr);
+        }
       }
     } else {
       order = await Order.create({
@@ -269,7 +300,7 @@ const verifyPayment = async (req, res) => {
         discountAmount,
         totalAmount,
         deliveryCharge,
-        paymentMethod,
+        paymentMethod: effectivePaymentMethod,
         paymentStatus,
         orderStatus: 'confirmed',
         address,
@@ -280,22 +311,24 @@ const verifyPayment = async (req, res) => {
         razorpayPaymentId: razorpay_payment_id,
       });
 
-      try {
-        const deleted = await CheckoutSession.deleteOne({ userId: req.user.id });
-        if (deleted.deletedCount > 0) console.log(`CheckoutSession cleared for user ${req.user.id}`);
-      } catch (sessionErr) {
-        console.error('Failed to clear CheckoutSession:', sessionErr);
+      if (req.user?.id) {
+        try {
+          const deleted = await CheckoutSession.deleteOne({ userId: req.user.id });
+          if (deleted.deletedCount > 0) console.log(`CheckoutSession cleared for user ${req.user.id}`);
+        } catch (sessionErr) {
+          console.error('Failed to clear CheckoutSession:', sessionErr);
+        }
       }
     }
 
-    // ✅ Email confirmation (unchanged)
+    // ✅ Email confirmation (unchanged) — guests receive it at their order address email
     try {
-      const confirmationEmail = req.user.email;
+      const confirmationEmail = req.user?.email || order.address?.email;
       if (!confirmationEmail) throw new Error('No recipient email is available for this order');
 
       const emailResult = await sendOrderConfirmationEmail(
         confirmationEmail,
-        order.address?.name || req.user.name,
+        order.address?.name || req.user?.name || 'Customer',
         order.orderNumber
       );
       order.confirmationEmailSentAt = new Date();
@@ -320,7 +353,13 @@ const cancelPendingOrder = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Razorpay order id or order id is required' });
     }
 
-    const query = { userId: req.user.id, paymentStatus: 'pending' };
+    // Guests have no userId — they may only cancel by the unguessable Razorpay order id.
+    if (!req.user?.id && !razorpayOrderId) {
+      return res.status(400).json({ success: false, message: 'Razorpay order id is required' });
+    }
+
+    const query = { paymentStatus: 'pending' };
+    if (req.user?.id) query.userId = req.user.id;
     if (razorpayOrderId) query.razorpayOrderId = razorpayOrderId;
     else {
       if (!mongoose.isValidObjectId(orderId)) {

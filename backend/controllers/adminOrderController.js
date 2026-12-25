@@ -286,18 +286,25 @@ const updateOrder = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    const user = await User.findById(order.userId);
-    if (!user) {
+    // Guest orders have no linked user — customer details live on order.address.
+    const user = order.userId ? await User.findById(order.userId) : null;
+    if (order.userId && !user) {
       return res.status(404).json({ success: false, message: 'Customer not found' });
     }
 
-    user.name = customer.name.trim();
-    user.phone = customer.phone.trim();
+    const customerName = customer.name.trim();
+    const customerPhone = customer.phone.trim();
+
+    if (user) {
+      user.name = customerName;
+      user.phone = customerPhone;
+    }
+
     order.items = normalizedItems;
     order.address = {
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
+      name: customerName,
+      email: user?.email || String(customer.email || order.address?.email || '').trim(),
+      phone: customerPhone,
       phone2: String(customer.phone2 || address.phone2 || '').trim(),
       buildingFlatNo: String(address.buildingFlatNo || '').trim(),
       address: address.address.trim(),
@@ -315,7 +322,7 @@ const updateOrder = async (req, res) => {
 
     order.remainingAmount = Math.max(0, numericTotal - (order.paidAmount || 0));
 
-    await Promise.all([user.save(), order.save()]);
+    await Promise.all([user ? user.save() : Promise.resolve(), order.save()]);
     await order.populate('userId', 'name email phone');
 
     res.status(200).json({
