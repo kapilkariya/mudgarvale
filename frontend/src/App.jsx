@@ -156,7 +156,6 @@ const AppRoutes = () => {
         page_path: location.pathname,
       });
     }
-    if (window.fbq) window.fbq("track", "PageView");
   }, [location]);
   return (
     <>
