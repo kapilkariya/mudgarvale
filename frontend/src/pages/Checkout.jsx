@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { orderAPI, configAPI, addressAPI, checkoutSessionAPI } from '../config/api';
@@ -6,6 +6,17 @@ import { useAuth } from '../context/AuthContext';
 import { calculateDeliveryCharge } from '../utils/deliveryCharge';
 import { Country } from 'country-state-city';
 import { getReferralId } from '../utils/referral';
+
+// ✅ Meta Pixel — safe wrapper (base pixel already loaded globally; do NOT call fbq('init'))
+const trackMeta = (event, params) => {
+  try {
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', event, params);
+    }
+  } catch (err) {
+    console.error(`[Meta] ${event} failed:`, err);
+  }
+};
 
 const MIN_QTY_PRODUCTS = ['Tar Sort Danda','Premium Cobra Sort Danda'];
 
@@ -230,6 +241,33 @@ const Checkout = () => {
   const codAdvance = paymentMethod === 'cod' ? deliveryCharge : 0;
   const total = discountedSubtotal + deliveryCharge;
   const amountToPayNow = paymentMethod === 'cod' ? codAdvance : total;
+
+  // ✅ Meta InitiateCheckout — once per checkout visit, after cart has loaded
+  const metaCheckoutFiredRef = useRef(false);
+  useEffect(() => {
+    if (metaCheckoutFiredRef.current) return;
+    if (configLoading) return;
+    if (!Array.isArray(cart) || cart.length === 0) return;
+
+    metaCheckoutFiredRef.current = true;
+
+    const contentIds = cart.map((item) => String(item.productId));
+    const contents = cart.map((item) => ({
+      id: String(item.productId),
+      quantity: item.quantity,
+    }));
+    const numItems = cart.reduce((n, item) => n + (item.quantity || 0), 0);
+    const cartValue = cart.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 0), 0);
+
+    trackMeta('InitiateCheckout', {
+      content_ids: contentIds,
+      content_type: 'product',
+      contents,
+      num_items: numItems,
+      value: Number(cartValue) || 0,   // cart total WITHOUT delivery
+      currency: 'INR',
+    });
+  }, [configLoading, cart]);
 
   const applyCouponByCode = async (codeToApply) => {
   setCouponError('');
@@ -1034,7 +1072,6 @@ const Checkout = () => {
       {couponError && <p className="text-red-600 text-xs mt-2">{couponError}</p>}
     </div>
     
-
 
 
     {/* Totals */}
