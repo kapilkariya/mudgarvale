@@ -3,6 +3,17 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { productAPI } from '../config/api';
 import { useCart } from '../context/CartContext';
 
+// ✅ Meta Pixel — safe wrapper (base pixel already loaded globally; do NOT call fbq('init'))
+const trackMeta = (event, params) => {
+  try {
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', event, params);
+    }
+  } catch (err) {
+    console.error(`[Meta] ${event} failed:`, err);
+  }
+};
+
 // ✅ Products that require a minimum order quantity of 2
 const MIN_QTY_PRODUCTS = ['Tar Sort Danda'];
 
@@ -47,6 +58,20 @@ const ProductDetails = () => {
           }
           // Reset image index when product changes
           setCurrentImageIndex(0);
+
+          // ✅ Meta ViewContent — once, after product data loads
+          const firstWeight = response.data.weights?.[0];
+          const viewPrice = firstWeight
+            ? (response.data.pricePerWeight?.[firstWeight] || response.data.price || 0)
+            : (response.data.price || 0);
+
+          trackMeta('ViewContent', {
+            content_ids: [String(response.data._id)],
+            content_name: response.data.name,
+            content_type: 'product',
+            value: Number(viewPrice) || 0,
+            currency: 'INR',
+          });
         } else {
           throw new Error(response.message || 'Failed to fetch product');
         }
@@ -138,6 +163,17 @@ const ProductDetails = () => {
     addToCart(cartItem);
 
     const totalValue = getPrice() * quantity;
+
+    // ✅ Meta AddToCart — once per add action
+    trackMeta('AddToCart', {
+      content_ids: [String(product._id)],
+      content_name: product.name,
+      content_type: 'product',
+      contents: [{ id: String(product._id), quantity: quantity }],
+      value: Number(totalValue) || 0,
+      currency: 'INR',
+    });
+
     if (window.gtag) {
       window.gtag('event', 'conversion', {
         'send_to': 'AW-18205627094/ltUXCI6-7rgcENalj-lD',
