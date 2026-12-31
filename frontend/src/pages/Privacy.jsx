@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 
 const Privacy = () => {
   useEffect(() => {
-  window.scrollTo(0, 0);
-}, []);
+    window.scrollTo(0, 0);
+  }, []);
   const sections = [
     {
       id: 1,
@@ -20,16 +20,15 @@ const Privacy = () => {
       id: 3,
       title: 'Payment Information',
       content: `We do not store or process your payment card details directly. All payments are securely handled through trusted third-party payment gateways that comply with industry security standards.`,
-    },
-    {
+    }, {
       id: 4,
       title: 'Sharing of Information',
-      content: `We do not sell, rent, or trade your personal information to third parties. Your data may be shared only with service providers such as payment processors, courier companies, and technology partners strictly for order fulfillment and service operations.`,
+      content: `We do not sell, rent, or trade your personal information. We share your data with service providers such as payment processors, courier companies, and technology partners for order fulfillment and service operations. We may also share limited information, such as your email address and phone number in hashed (encoded) form and details of your activity on our website, with advertising partners such as Meta (Facebook and Instagram) and Google, to measure and improve our advertising and show you relevant ads.`,
     },
     {
       id: 5,
       title: 'Cookies & Tracking Technologies',
-      content: `Our website may use cookies and similar technologies to enhance user experience, analyze website traffic, and understand customer preferences. You may choose to disable cookies through your browser settings, though this may affect certain website features.`,
+      content: `Our website uses cookies and similar technologies, including the Meta Pixel and Google tags, to improve your experience, analyze website traffic, measure our advertising, and show you relevant ads. You can disable cookies in your browser settings and manage your ad preferences in your Facebook, Instagram, and Google account settings. Disabling cookies may affect some website features.`,
     },
     {
       id: 6,
@@ -60,7 +59,7 @@ const Privacy = () => {
 
   return (
     <div style={{ backgroundColor: '#f2e0c0', fontFamily: "'Georgia', 'Times New Roman', serif", color: '#2e1503', minHeight: '100vh' }}>
-      
+
       {/* Hero Section */}
       <section style={{ paddingTop: '60px', paddingBottom: '40px' }}>
         <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 20px' }}>
@@ -112,8 +111,8 @@ const Privacy = () => {
             maxWidth: '700px',
             marginBottom: '40px',
           }}>
-            We respect your privacy and are committed to protecting your personal information. 
-            This Privacy Policy explains how we collect, use, and safeguard your data when you 
+            We respect your privacy and are committed to protecting your personal information.
+            This Privacy Policy explains how we collect, use, and safeguard your data when you
             visit or make a purchase from our website.
           </p>
         </div>
@@ -131,7 +130,7 @@ const Privacy = () => {
             boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
           }}>
             {sections.map((section, index) => (
-              <div 
+              <div
                 key={section.id}
                 style={{
                   padding: '28px 32px',
