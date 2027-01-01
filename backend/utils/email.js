@@ -1,24 +1,26 @@
-const nodemailer = require('nodemailer');
+const { EmailClient } = require('@azure/communication-email');
 
-// Create email transporter
-const createTransporter = () => {
-  // Use Gmail defaults if HOST/PORT not set
-  const host = process.env.EMAIL_HOST || 'smtp.gmail.com';
-  const port = process.env.EMAIL_PORT || 587;
-  
-  return nodemailer.createTransport({
-    host: host,
-    port: port,
-    secure: port == 465, // true for 465, false for other ports
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+let emailClient;
+const getEmailClient = () => {
+  if (!emailClient) {
+    emailClient = new EmailClient(process.env.ACS_CONNECTION_STRING);
+  }
+  return emailClient;
 };
 
-// Reuse this single transporter for all transactional emails (OTP, contact, orders).
-const transporter = createTransporter();
+const SENDER_ADDRESS = process.env.ACS_SENDER_EMAIL;
+
+const sendEmail = async ({ to, subject, html, replyTo }) => {
+  const poller = await getEmailClient().beginSend({
+    senderAddress: SENDER_ADDRESS,
+    recipients: { to: [{ address: to }] },
+    ...(replyTo ? { replyTo: [{ address: replyTo }] } : {}),
+    content: { subject, html },
+  });
+
+  const result = await poller.pollUntilDone();
+  return { messageId: result?.id || null };
+};
 
 // Generate 6-digit OTP
 const generateOTP = () => {
@@ -75,14 +77,7 @@ const sendOTPEmail = async (email, otp, purpose) => {
     `;
   }
 
-  const mailOptions = {
-    from: `"Mudgarvale" <${process.env.EMAIL_USER}>`,
-    to: email,
-    subject: subject,
-    html: html,
-  };
-
-  await transporter.sendMail(mailOptions);
+  return sendEmail({ to: email, subject, html });
 };
 
 const escapeHtml = (value = '') =>
@@ -101,8 +96,7 @@ const sendContactEmail = async ({ name, email, phone, subject, message }) => {
   const safeSubject = escapeHtml(subject);
   const safeMessage = escapeHtml(message).replace(/\n/g, '<br>');
 
-  const mailOptions = {
-    from: `"Mudgarvale Contact" <${process.env.EMAIL_USER}>`,
+  return sendEmail({
     to: process.env.ADMIN_EMAIL,
     replyTo: email,
     subject: `Contact Form: ${subject}`,
@@ -122,9 +116,7 @@ const sendContactEmail = async ({ name, email, phone, subject, message }) => {
         <p style="color: #666; font-size: 12px;">Sent from Mudgarvale Contact Form</p>
       </div>
     `,
-  };
-
-  await transporter.sendMail(mailOptions);
+  });
 };
 
 // Send confirmed-order email without affecting the order workflow if delivery fails.
@@ -132,8 +124,7 @@ const sendOrderConfirmationEmail = async (email, customerName, orderNumber) => {
   const safeName = escapeHtml(customerName);
   const safeOrderNumber = escapeHtml(orderNumber);
 
-  return transporter.sendMail({
-    from: `"MudgarVale" <${process.env.EMAIL_USER}>`,
+  return sendEmail({
     to: email,
     subject: '🎉 Your MudgarVale Order Has Been Confirmed!',
     html: `
