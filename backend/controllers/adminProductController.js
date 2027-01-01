@@ -114,12 +114,18 @@ const devRenameProduct = async (req, res) => {
   try {
     const details = [];
 
-    // Helper: create product if name doesn't exist
-    const addProduct = async (data, pricePerWeight) => {
+    // Helper: create product if name doesn't exist, otherwise update it
+    const addOrUpdateProduct = async (data, pricePerWeight) => {
       const existing = await Product.findOne({ name: data.name });
 
       if (existing) {
-        details.push({ name: data.name, status: 'already exists' });
+        existing.set({
+          ...data,
+          pricePerWeight,
+        });
+        await existing.save();
+
+        details.push({ name: data.name, status: 'updated', id: existing._id });
         return;
       }
 
@@ -134,94 +140,60 @@ const devRenameProduct = async (req, res) => {
       details.push({ name: data.name, status: 'created', id: product._id });
     };
 
-    // --- 1. Sena PushupBoard Model :6 (3 feet) ---
-    await addProduct(
+    // --- 1. Pushup Bar — 2 kg, ₹1250 ---
+    await addOrUpdateProduct(
       {
-        name: 'Sena PushupBoard Model :6(3 feet)',
+        name: 'Pushup Bar',
         category: 'senaboard',
-        image: 'sena9',
-        images: ['sena9_2', 'sena9_3'],
+        image: 'sena11',
+        images: ['sena11_2', 'sena11_3', 'sena11_4'],
         weights: ['2'],
+        description: 'Pushup Bar for upper body strength training.',
       },
-      { '2': 1050 }
+      { '2': 1250 }
     );
 
-    // --- 2. Sena PushupBoard Model :7 ---
-    await addProduct(
+    // --- 2. Wooden bricks — 2 kg, ₹1150 ---
+    await addOrUpdateProduct(
       {
-        name: 'Sena PushupBoard Model :7',
+        name: 'Wooden bricks',
+        category: 'yoga',
+        image: 'yogablock2',
+        images: ['yogablock2_2', 'yogablock2_3'],
+        weights: ['2'],
+        description: 'Wooden bricks for yoga and traditional fitness practice.',
+      },
+      { '2': 1150 }
+    );
+
+    // --- 3. Senaboard Model: 7 — 2 kg, ₹1000 ---
+    await addOrUpdateProduct(
+      {
+        name: 'Senaboard Model: 7',
         category: 'senaboard',
-        image: 'sena10',
-        images: ['sena10_2', 'sena10_3'],
+        image: 'sena12',
+        images: ['sena12_2'],
         weights: ['2'],
+        description: 'Sena PushupBoard Model 7 for upper body training.',
       },
-      { '2': 1050 }
+      { '2': 1000 }
     );
 
-    // --- 3. Indian Club Mudgar Model:14 (300/kg, 2–20) ---
-    await addProduct(
+    // --- 4. Tagada Gada Model:17 — 2–20 kg, ₹500/kg ---
+    await addOrUpdateProduct(
       {
-        name: 'Indian Club Mudgar Model:14',
-        category: 'mudgar',
-        image: 'mud14',
-        weights: ['2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20'],
-      },
-      {
-        '2': 600, '3': 900, '4': 1200, '5': 1500,
-        '6': 1800, '7': 2100, '8': 2400, '9': 2700, '10': 3000,
-        '11': 3300, '12': 3600, '13': 3900, '14': 4200, '15': 4500,
-        '16': 4800, '17': 5100, '18': 5400, '19': 5700, '20': 6000,
-      }
-    );
-
-    // --- 4. Special Grip Mudgar Model:15 (300/kg, 2–20) ---
-    await addProduct(
-      {
-        name: 'Special Grip Mudgar Model:15',
-        category: 'mudgar',
-        image: 'mud15',
-        images: ['mud15_2'],
-        weights: ['2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20'],
-      },
-      {
-        '2': 600, '3': 900, '4': 1200, '5': 1500,
-        '6': 1800, '7': 2100, '8': 2400, '9': 2700, '10': 3000,
-        '11': 3300, '12': 3600, '13': 3900, '14': 4200, '15': 4500,
-        '16': 4800, '17': 5100, '18': 5400, '19': 5700, '20': 6000,
-      }
-    );
-
-    // --- 5. Carving Hamuman Gada Model: 14 (850/kg, 2–20) ---
-    await addProduct(
-      {
-        name: 'Carving Hamuman Gada Model: 14',
+        name: 'Tagada Gada Model:17',
         category: 'gada',
-        image: 'gada14',
-        images: ['gada14_2'],
+        image: 'gada17',
+        images: [],
         weights: ['2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20'],
+        description: 'Tagada Gada Model 17, traditional Indian gada for strength training.',
       },
       {
-        '2': 1700, '3': 2550, '4': 3400, '5': 4250,
-        '6': 5100, '7': 5950, '8': 6800, '9': 7650, '10': 8500,
-        '11': 9350, '12': 10200, '13': 11050, '14': 11900, '15': 12750,
-        '16': 13600, '17': 14450, '18': 15300, '19': 16150, '20': 17000,
-      }
-    );
-
-    // --- 6. Carving Hamuman Gada Model: 15 (850/kg, 2–20) ---
-    await addProduct(
-      {
-        name: 'Carving Hamuman Gada Model: 15',
-        category: 'gada',
-        image: 'gada15',
-        images: ['gada15_2'],
-        weights: ['2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20'],
-      },
-      {
-        '2': 1700, '3': 2550, '4': 3400, '5': 4250,
-        '6': 5100, '7': 5950, '8': 6800, '9': 7650, '10': 8500,
-        '11': 9350, '12': 10200, '13': 11050, '14': 11900, '15': 12750,
-        '16': 13600, '17': 14450, '18': 15300, '19': 16150, '20': 17000,
+        '2': 1000, '3': 1500, '4': 2000, '5': 2500,
+        '6': 3000, '7': 3500, '8': 4000, '9': 4500, '10': 5000,
+        '11': 5500, '12': 6000, '13': 6500, '14': 7000, '15': 7500,
+        '16': 8000, '17': 8500, '18': 9000, '19': 9500, '20': 10000,
       }
     );
 
@@ -239,7 +211,6 @@ const devRenameProduct = async (req, res) => {
     });
   }
 };
-
 module.exports = {
   getAllProducts,
   updateProduct,
