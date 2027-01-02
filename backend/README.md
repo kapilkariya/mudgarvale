@@ -71,11 +71,9 @@ JWT_EXPIRE=7d
 # Admin Email - Only this email gets admin privileges
 ADMIN_EMAIL=admin@mudgarvale.com
 
-# Nodemailer (Gmail example)
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_app_password  # Use App Password, not your Gmail password
+# Azure Communication Services Email (sender must be on a provisioned domain)
+ACS_CONNECTION_STRING=endpoint=https://<your-resource>.communication.azure.com/;accesskey=<key>
+ACS_SENDER_EMAIL=DoNotReply@<your-domain>.azurecomm.net
 
 # Cloudinary (get from cloudinary.com)
 CLOUDINARY_CLOUD_NAME=your_cloud_name
