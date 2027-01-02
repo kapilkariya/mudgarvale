@@ -140,61 +140,17 @@ const devRenameProduct = async (req, res) => {
       details.push({ name: data.name, status: 'created', id: product._id });
     };
 
-    // --- 1. Pushup Bar — 2 kg, ₹1250 ---
+    // --- Sapate Board (2.5feet) ---
     await addOrUpdateProduct(
       {
-        name: 'Pushup Bar',
+        name: 'Sapate Board (2.5feet)',
         category: 'senaboard',
-        image: 'sena11',
-        images: ['sena11_2', 'sena11_3', 'sena11_4'],
+        image: 'sena6',
+        images: ['sena6_2', 'sena6_3'],
         weights: ['2'],
-        description: 'Pushup Bar for upper body strength training.',
+        description: 'Sapate Board (2.5 feet) for traditional fitness and balance training.',
       },
-      { '2': 1250 }
-    );
-
-    // --- 2. Wooden bricks — 2 kg, ₹1150 ---
-    await addOrUpdateProduct(
-      {
-        name: 'Wooden bricks',
-        category: 'yoga',
-        image: 'yogablock2',
-        images: ['yogablock2_2', 'yogablock2_3'],
-        weights: ['2'],
-        description: 'Wooden bricks for yoga and traditional fitness practice.',
-      },
-      { '2': 1150 }
-    );
-
-    // --- 3. Senaboard Model: 7 — 2 kg, ₹1000 ---
-    await addOrUpdateProduct(
-      {
-        name: 'Senaboard Model: 7',
-        category: 'senaboard',
-        image: 'sena12',
-        images: ['sena12_2'],
-        weights: ['2'],
-        description: 'Sena PushupBoard Model 7 for upper body training.',
-      },
-      { '2': 1000 }
-    );
-
-    // --- 4. Tagada Gada Model:17 — 2–20 kg, ₹500/kg ---
-    await addOrUpdateProduct(
-      {
-        name: 'Tagada Gada Model:17',
-        category: 'gada',
-        image: 'gada17',
-        images: [],
-        weights: ['2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20'],
-        description: 'Tagada Gada Model 17, traditional Indian gada for strength training.',
-      },
-      {
-        '2': 1000, '3': 1500, '4': 2000, '5': 2500,
-        '6': 3000, '7': 3500, '8': 4000, '9': 4500, '10': 5000,
-        '11': 5500, '12': 6000, '13': 6500, '14': 7000, '15': 7500,
-        '16': 8000, '17': 8500, '18': 9000, '19': 9500, '20': 10000,
-      }
+      { '2': 0 } // 👈 placeholder — give me the real price
     );
 
     return res.status(200).json({

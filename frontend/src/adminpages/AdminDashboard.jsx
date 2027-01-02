@@ -428,7 +428,6 @@ const AdminDashboard = () => {
         {devMsg && <p className="mt-3 text-sm text-gray-700">{devMsg}</p>}
       </div> */}
 
-
       <div className="mb-6">
         <Link
           to="/admin/refers"
