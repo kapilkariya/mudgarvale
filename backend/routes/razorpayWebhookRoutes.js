@@ -26,85 +26,6 @@ const isValidSignature = (rawBody, signature) => {
     && crypto.timingSafeEqual(expectedBuffer, receivedBuffer);
 };
 
-// ✅ Meta CAPI helpers — inline (no separate utils/meta.js needed)
-const sha256Hex = (value) =>
-  value
-    ? crypto.createHash('sha256').update(String(value).trim().toLowerCase()).digest('hex')
-    : undefined;
-
-const sendMetaPurchaseEvent = async ({
-  eventId,
-  eventTime,
-  value,
-  currency,
-  orderNumber,
-  contentIds,
-  contents,
-  numItems,
-  email,
-  phone,
-  name,
-  city,
-  state,
-  country,
-}) => {
-  const pixelId = process.env.META_PIXEL_ID;
-  const accessToken = process.env.META_ACCESS_TOKEN;
-  const apiVersion = process.env.META_API_VERSION || 'v19.0';
-
-  if (!pixelId || !accessToken) {
-    console.warn('[meta] META_PIXEL_ID or META_ACCESS_TOKEN missing — skipping Purchase');
-    return null;
-  }
-
-  const [firstName, ...restName] = String(name || '').trim().split(' ');
-  const lastName = restName.join(' ');
-
-  const user_data = {};
-  if (email) user_data.em = [sha256Hex(email)];
-  if (phone) user_data.ph = [sha256Hex(String(phone).replace(/\D/g, ''))];
-  if (firstName) user_data.fn = [sha256Hex(firstName)];
-  if (lastName) user_data.ln = [sha256Hex(lastName)];
-  if (city) user_data.ct = [sha256Hex(city)];
-  if (state) user_data.st = [sha256Hex(state)];
-  if (country) user_data.country = [sha256Hex(country)];
-
-  const payload = {
-    data: [
-      {
-        event_name: 'Purchase',
-        event_time: eventTime || Math.floor(Date.now() / 1000),
-        event_id: eventId, // dedupe key (Razorpay order id — matches browser eventID)
-        action_source: 'website',
-        user_data,
-        custom_data: {
-          currency: currency || 'INR',
-          value,
-          order_id: orderNumber,
-          content_ids: contentIds,
-          content_type: 'product',
-          contents,
-          num_items: numItems,
-        },
-      },
-    ],
-  };
-
-  const url = `https://graph.facebook.com/${apiVersion}/${pixelId}/events?access_token=${accessToken}`;
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(`Meta CAPI error (${response.status}): ${JSON.stringify(data)}`);
-  }
-  return data;
-};
-
 const saveCapturedPayment = async (payment) => {
   const existingOrder = await Order.findOne({ razorpayPaymentId: payment.id });
   if (existingOrder) {
@@ -138,41 +59,6 @@ const saveCapturedPayment = async (payment) => {
     orderNumber: order.orderNumber,
     razorpayPaymentId: payment.id,
   });
-
-  // ✅ Meta Purchase — fired when the order is confirmed
-  try {
-    const metaUser = order.userId ? await User.findById(order.userId).select('email name') : null;
-    const items = order.items || [];
-    const contentIds = items.map((item) => String(item.productId?._id || item.productId || item.name || ''));
-    const contents = items.map((item) => ({
-      id: String(item.productId?._id || item.productId || item.name || ''),
-      quantity: item.quantity || 1,
-      item_price: item.price || 0,
-      title: item.name || '',
-    }));
-    const numItems = items.reduce((n, item) => n + (item.quantity || 0), 0);
-
-    await sendMetaPurchaseEvent({
-      eventId: payment.order_id,
-      eventTime: payment.created_at || Math.floor(Date.now() / 1000),
-      value: order.totalAmount,
-      currency: payment.currency || 'INR',
-      orderNumber: order.orderNumber,
-      contentIds,
-      contents,
-      numItems,
-      email: metaUser?.email || order.address?.email || payment.email || '',
-      phone: order.address?.phone || payment.contact || '',
-      name: order.address?.name || metaUser?.name || '',
-      city: order.address?.city || '',
-      state: order.address?.state || '',
-      country: order.address?.country || 'India',
-    });
-
-    console.log(`[webhook] Meta Purchase sent for ${order.orderNumber} (event_id=${payment.order_id})`);
-  } catch (metaErr) {
-    console.error(`[webhook] Meta Purchase FAILED for ${order.orderNumber}:`, metaErr);
-  }
 
   // ✅ Send the order confirmation email (once per order) — account email only
   if (order.confirmationEmailSentAt) {

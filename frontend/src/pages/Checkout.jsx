@@ -8,10 +8,10 @@ import { Country } from 'country-state-city';
 import { getReferralId } from '../utils/referral';
 
 // ✅ Meta Pixel — safe wrapper (base pixel already loaded globally; do NOT call fbq('init'))
-const trackMeta = (event, params) => {
+const trackMeta = (event, params, options) => {
   try {
     if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', event, params);
+      window.fbq('track', event, params, options);
     }
   } catch (err) {
     console.error(`[Meta] ${event} failed:`, err);
@@ -510,6 +510,24 @@ const Checkout = () => {
                 orderData: savedOrderData,
               });
               if (verifyResponse.success) {
+                // ✅ Meta Purchase — once per order, after payment is verified and before the cart is cleared
+                trackMeta(
+                  'Purchase',
+                  {
+                    content_ids: cart.map((item) => String(item.productId)),
+                    content_type: 'product',
+                    contents: cart.map((item) => ({
+                      id: String(item.productId),
+                      quantity: item.quantity,
+                    })),
+                    num_items: cart.reduce((sum, item) => sum + (item.quantity || 0), 0),
+                    value: Number(total) || 0,   // full order total (same value sent as totalAmount)
+                    currency: 'INR',
+                    order_id: response.razorpay_order_id,
+                  },
+                  { eventID: response.razorpay_order_id }
+                );
+
                 clearCart();
                 navigate('/thankyou', { state: { success: true } });
               } else {
