@@ -114,44 +114,16 @@ const devRenameProduct = async (req, res) => {
   try {
     const details = [];
 
-    // Helper: create product if name doesn't exist, otherwise update it
-    const addOrUpdateProduct = async (data, pricePerWeight) => {
-      const existing = await Product.findOne({ name: data.name });
+    const name = 'Sapate Board (2.5feet)';
+    const product = await Product.findOne({ name });
 
-      if (existing) {
-        existing.set({
-          ...data,
-          pricePerWeight,
-        });
-        await existing.save();
-
-        details.push({ name: data.name, status: 'updated', id: existing._id });
-        return;
-      }
-
-      const product = await Product.create({
-        ...data,
-        pricePerWeight,
-        lengthPerWeight: {},
-        isActive: true,
-        isSpecial: false,
-      });
-
-      details.push({ name: data.name, status: 'created', id: product._id });
-    };
-
-    // --- Sapate Board (2.5feet) ---
-    await addOrUpdateProduct(
-      {
-        name: 'Sapate Board (2.5feet)',
-        category: 'senaboard',
-        image: 'sena6',
-        images: ['sena6_2', 'sena6_3'],
-        weights: ['2'],
-        description: 'Sapate Board (2.5 feet) for traditional fitness and balance training.',
-      },
-      { '2': 0 } // 👈 placeholder — give me the real price
-    );
+    if (!product) {
+      details.push({ name, status: 'not found' });
+    } else {
+      product.images = ['sena6_2', 'sena6_3'];
+      await product.save();
+      details.push({ name, status: 'updated', id: product._id });
+    }
 
     return res.status(200).json({
       success: true,
